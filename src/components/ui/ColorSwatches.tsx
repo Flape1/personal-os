@@ -100,7 +100,7 @@ export default function ColorSwatches({ value, onChange, ariaLabel = "Color" }: 
           id={dialogId}
           role="dialog"
           aria-label="Choose project color"
-          className={`absolute z-50 rounded-lg border border-line bg-surface p-2 shadow-lg ${positionClass}`}
+          className={`absolute z-50 w-max rounded-lg border border-line bg-surface p-2 shadow-lg ${positionClass}`}
         >
           <div ref={groupRef} role="radiogroup" aria-label="Color swatches" className="flex items-center gap-2">
             {PROJECT_SWATCHES.map((swatch, idx) => {

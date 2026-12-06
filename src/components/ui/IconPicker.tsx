@@ -46,7 +46,7 @@ export default function IconPicker({ project, onChange, ariaLabel = "Icon" }: Pr
           id={dialogId}
           role="dialog"
           aria-label="Choose project icon"
-          className={`absolute z-50 rounded-lg border border-line bg-surface p-2 shadow-lg ${positionClass}`}
+          className={`absolute z-50 w-max rounded-lg border border-line bg-surface p-2 shadow-lg ${positionClass}`}
         >
           <div className="grid grid-cols-6 gap-1">
             <button
