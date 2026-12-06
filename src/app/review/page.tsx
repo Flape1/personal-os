@@ -46,7 +46,7 @@ function Review() {
   const met = deadlines.filter((d) => d.status === "met").length;
 
   // Per-project breakdown
-  const byProject = [...projects, { id: null as string | null, name: "Inbox", color: "#525252", emoji: undefined as string | undefined }].map((p) => {
+  const byProject = [...projects, { id: null as string | null, name: "Inbox", color: "#525252" }].map((p) => {
     const ids = new Set(tasks.filter((t) => t.projectId === p.id).map((t) => t.id));
     const mins = weekFocus.filter((f) => f.taskId && ids.has(f.taskId)).reduce((s, f) => s + f.minutes, 0);
     const done = completed.filter((t) => t.projectId === p.id).length;

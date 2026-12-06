@@ -6,6 +6,7 @@ import Section from "@/components/Section";
 import TaskForm from "@/components/TaskForm";
 import TaskItem from "@/components/TaskItem";
 import ColorSwatches from "@/components/ui/ColorSwatches";
+import IconPicker from "@/components/ui/IconPicker";
 import { nextDue, useProjects, useTasks } from "@/lib/data";
 import { uid, useHydrated } from "@/lib/store";
 
@@ -63,13 +64,7 @@ export default function TasksPage() {
               setProjects((ps) => ps.map((x) => (x.id === p.id ? { ...x, ...patch } : x)));
             return (
               <div key={p.id} className="group flex items-center gap-3">
-                <input
-                  value={p.emoji ?? ""}
-                  onChange={(e) => set({ emoji: [...e.target.value].slice(-2).join("") || undefined })}
-                  placeholder="🙂"
-                  aria-label="Emoji"
-                  className="w-8 bg-transparent text-center text-base outline-none placeholder:opacity-20"
-                />
+                <IconPicker project={p} onChange={(icon) => set({ icon })} ariaLabel={`Icon for ${p.name}`} />
                 <ColorSwatches
                   value={p.color}
                   onChange={(color) => set({ color })}
