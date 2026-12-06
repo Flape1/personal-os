@@ -60,16 +60,16 @@ function Review() {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <h1 className="text-3xl font-light tracking-tight text-neutral-100">Weekly review</h1>
-        <div className="flex gap-4 text-sm text-neutral-500">
-          <button onClick={() => setOffset((o) => o - 1)} className="hover:text-neutral-200">←</button>
+        <h1 className="text-3xl font-light tracking-tight text-fg">Weekly review</h1>
+        <div className="flex gap-4 text-sm text-muted">
+          <button onClick={() => setOffset((o) => o - 1)} className="hover:text-fg">←</button>
           <span className="tabular-nums">
             {shortDate(days[0])} – {shortDate(days[6])}
           </span>
           <button
             onClick={() => setOffset((o) => Math.min(0, o + 1))}
             disabled={offset === 0}
-            className="hover:text-neutral-200 disabled:opacity-30"
+            className="hover:text-fg disabled:opacity-30"
           >
             →
           </button>
@@ -85,10 +85,10 @@ function Review() {
 
       {insights.length > 0 && (
         <Section title="Analysis">
-          <ul className="space-y-2 text-sm text-neutral-300">
+          <ul className="space-y-2 text-sm text-ink">
             {insights.map((s, i) => (
               <li key={i} className="flex gap-3">
-                <span className="text-neutral-600">—</span>
+                <span className="text-faint">—</span>
                 {s}
               </li>
             ))}
@@ -100,12 +100,12 @@ function Review() {
         <div className="flex h-32 items-end gap-3">
           {perDay.map((m, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-2">
-              <span className="text-xs tabular-nums text-neutral-600">{m || ""}</span>
+              <span className="text-xs tabular-nums text-faint">{m || ""}</span>
               <div
-                className={`w-full rounded-sm ${days[i] === today ? "bg-neutral-300" : "bg-neutral-700"}`}
+                className={`w-full rounded-sm ${days[i] === today ? "bg-ink" : "bg-faint"}`}
                 style={{ height: `${(m / maxDay) * 80}px`, minHeight: m ? 2 : 0 }}
               />
-              <span className="text-xs text-neutral-600">{DAY[i]}</span>
+              <span className="text-xs text-faint">{DAY[i]}</span>
             </div>
           ))}
         </div>
@@ -118,15 +118,15 @@ function Review() {
             .map((p) => (
               <li key={p.id ?? "none"} className="text-sm">
                 <div className="flex justify-between">
-                  <span className="flex items-center gap-2 text-neutral-300">
+                  <span className="flex items-center gap-2 text-ink">
                     <ProjectMark project={{ ...p, id: p.id ?? "" }} />
                     {p.name}
                   </span>
-                  <span className="tabular-nums text-neutral-500">
+                  <span className="tabular-nums text-muted">
                     {p.mins}m · {p.done} done
                   </span>
                 </div>
-                <div className="mt-1.5 h-1 rounded-full bg-neutral-900">
+                <div className="mt-1.5 h-1 rounded-full bg-subtle">
                   <div className="h-1 rounded-full" style={{ width: `${(p.mins / maxProject) * 100}%`, background: p.color }} />
                 </div>
               </li>
@@ -139,10 +139,10 @@ function Review() {
           <ul className="space-y-2 text-sm">
             {deadlines.map(({ t, status }) => (
               <li key={t.id} className="flex justify-between">
-                <span className="text-neutral-300">{t.title}</span>
+                <span className="text-ink">{t.title}</span>
                 <span
                   className={
-                    status === "met" ? "text-emerald-400/80" : status === "late" ? "text-amber-400" : "text-red-400"
+                    status === "met" ? "text-ok" : status === "late" ? "text-warn" : "text-danger"
                   }
                 >
                   {status === "met" ? "on time" : status} · {shortDate(t.due!)}
@@ -155,7 +155,7 @@ function Review() {
 
       {completed.length > 0 && (
         <Section title="Completed">
-          <ul className="space-y-1.5 text-sm text-neutral-500">
+          <ul className="space-y-1.5 text-sm text-muted">
             {completed.map((t) => (
               <li key={t.id}>{t.title}</li>
             ))}
@@ -168,7 +168,7 @@ function Review() {
           value={reflections[weekKey] ?? ""}
           onChange={(e) => setReflections((r) => ({ ...r, [weekKey]: e.target.value }))}
           placeholder="Write a few honest lines…"
-          className="min-h-32 w-full resize-none bg-transparent text-sm leading-relaxed text-neutral-300 outline-none placeholder:text-neutral-700"
+          className="min-h-32 w-full resize-none bg-transparent text-sm leading-relaxed text-ink outline-none placeholder:text-faint"
         />
       </Section>
     </div>
@@ -178,8 +178,8 @@ function Review() {
 function Big({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div>
-      <p className="text-2xl font-light tabular-nums text-neutral-100">{value}</p>
-      <p className="mt-1 text-xs text-neutral-600">{label}</p>
+      <p className="text-2xl font-light tabular-nums text-fg">{value}</p>
+      <p className="mt-1 text-xs text-faint">{label}</p>
     </div>
   );
 }

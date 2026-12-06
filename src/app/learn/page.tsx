@@ -32,33 +32,33 @@ function Learn() {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <h1 className="text-3xl font-light tracking-tight text-neutral-100">Learn</h1>
-        <button onClick={() => setSettings((s) => !s)} className="text-sm text-neutral-500 hover:text-neutral-200">
+        <h1 className="text-3xl font-light tracking-tight text-fg">Learn</h1>
+        <button onClick={() => setSettings((s) => !s)} className="text-sm text-muted hover:text-fg">
           {settings ? "Close settings" : "Settings"}
         </button>
       </div>
-      <p className="mt-2 text-sm text-neutral-600">
+      <p className="mt-2 text-sm text-faint">
         One field, one question at a time. The tutor asks; you think.
       </p>
 
       {settings && <Settings onDone={() => setSettings(false)} />}
 
       {courses.length > 0 && (
-        <ul className="mt-10 divide-y divide-neutral-900">
+        <ul className="mt-10 divide-y divide-subtle">
           {[...courses]
             .sort((a, b) => b.updatedAt - a.updatedAt)
             .map((c) => (
               <li key={c.id} className="group flex items-center">
                 <button onClick={() => setOpenId(c.id)} className="block flex-1 py-4 text-left">
-                  <p className="text-neutral-200">{c.topic}</p>
-                  <p className="mt-1 text-sm text-neutral-600">
+                  <p className="text-fg">{c.topic}</p>
+                  <p className="mt-1 text-sm text-faint">
                     {c.messages.length ? `${Math.ceil(c.messages.length / 2)} exchanges` : "Not started"} · last{" "}
                     {new Date(c.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                   </p>
                 </button>
                 <button
                   onClick={() => confirm(`Delete "${c.topic}" and its history?`) && setCourses((p) => p.filter((x) => x.id !== c.id))}
-                  className="text-xs text-neutral-700 opacity-0 hover:text-red-400 group-hover:opacity-100"
+                  className="text-xs text-faint opacity-0 hover:text-danger group-hover:opacity-100"
                 >
                   Delete
                 </button>
@@ -76,23 +76,23 @@ function Settings({ onDone }: { onDone: () => void }) {
   const [ai, setAI] = useAI();
   const [key, setKey] = useState(ai.apiKey);
   return (
-    <div className="mt-8 space-y-4 border-l border-neutral-800 pl-4">
-      <label className="block text-sm text-neutral-500">
+    <div className="mt-8 space-y-4 border-l border-line pl-4">
+      <label className="block text-sm text-muted">
         Anthropic API key
         <input
           type="password"
           value={key}
           onChange={(e) => setKey(e.target.value)}
           placeholder="sk-ant-…"
-          className="mt-1 block w-full border-b border-neutral-800 bg-transparent py-1.5 font-mono text-sm text-neutral-200 outline-none focus:border-neutral-600"
+          className="mt-1 block w-full border-b border-line bg-transparent py-1.5 font-mono text-sm text-fg outline-none focus:border-faint"
         />
       </label>
-      <label className="block text-sm text-neutral-500">
+      <label className="block text-sm text-muted">
         Model
         <select
           value={ai.model}
           onChange={(e) => setAI((a) => ({ ...a, model: e.target.value }))}
-          className="mt-1 block bg-transparent text-sm text-neutral-300 outline-none"
+          className="mt-1 block bg-transparent text-sm text-ink outline-none"
         >
           {MODELS.map((m) => (
             <option key={m.id} value={m.id}>
@@ -101,7 +101,7 @@ function Settings({ onDone }: { onDone: () => void }) {
           ))}
         </select>
       </label>
-      <p className="text-xs leading-relaxed text-neutral-600">
+      <p className="text-xs leading-relaxed text-faint">
         Get a key at console.anthropic.com. It stays in this browser only, is sent straight to Anthropic, and is
         never included in backups.
       </p>
@@ -110,7 +110,7 @@ function Settings({ onDone }: { onDone: () => void }) {
           setAI((a) => ({ ...a, apiKey: key.trim() }));
           onDone();
         }}
-        className="text-sm text-neutral-300 hover:text-neutral-100"
+        className="text-sm text-ink hover:text-fg"
       >
         Save
       </button>
@@ -123,15 +123,15 @@ function NewCourse({ onCreate, hasCourses }: { onCreate: (t: string, g: string) 
   const [goal, setGoal] = useState("");
   return (
     <section className="mt-14">
-      <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-neutral-500">
+      <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-muted">
         {hasCourses ? "New course" : "Start here"}
       </h2>
       {!hasCourses && (
         <div className="mb-6 space-y-2">
           {SUGGESTED.map((s) => (
             <button key={s.topic} onClick={() => onCreate(s.topic, s.goal)} className="block text-left">
-              <span className="text-neutral-200 hover:text-white">{s.topic} →</span>
-              <span className="block text-sm text-neutral-600">{s.goal}</span>
+              <span className="text-fg hover:text-fg">{s.topic} →</span>
+              <span className="block text-sm text-faint">{s.goal}</span>
             </button>
           ))}
         </div>
@@ -141,22 +141,22 @@ function NewCourse({ onCreate, hasCourses }: { onCreate: (t: string, g: string) 
           e.preventDefault();
           if (topic.trim()) onCreate(topic.trim(), goal.trim());
         }}
-        className="border-b border-neutral-800 pb-3 focus-within:border-neutral-600"
+        className="border-b border-line pb-3 focus-within:border-faint"
       >
         <input
           value={topic}
           onChange={(e) => setTopic(e.target.value)}
           placeholder="What do you want to master?"
-          className="w-full bg-transparent py-2 text-neutral-100 outline-none placeholder:text-neutral-600"
+          className="w-full bg-transparent py-2 text-fg outline-none placeholder:text-faint"
         />
         <div className="flex gap-4">
           <input
             value={goal}
             onChange={(e) => setGoal(e.target.value)}
             placeholder="Why / what you want to be able to do (optional)"
-            className="flex-1 bg-transparent text-sm text-neutral-400 outline-none placeholder:text-neutral-700"
+            className="flex-1 bg-transparent text-sm text-accent outline-none placeholder:text-faint"
           />
-          <button type="submit" className="text-sm text-neutral-500 hover:text-neutral-200">
+          <button type="submit" className="text-sm text-muted hover:text-fg">
             Start ↵
           </button>
         </div>
@@ -220,18 +220,18 @@ function Session({ course, onBack }: { course: Course; onBack: () => void }) {
   return (
     <div>
       <div className="flex items-center justify-between text-sm">
-        <button onClick={onBack} className="text-neutral-500 hover:text-neutral-200">
+        <button onClick={onBack} className="text-muted hover:text-fg">
           ← Learn
         </button>
         {timer ? (
           <TimerBadge endsAt={timer.endsAt} />
         ) : (
-          <button onClick={startFocus} className="text-neutral-500 hover:text-neutral-200">
+          <button onClick={startFocus} className="text-muted hover:text-fg">
             Start 25 min focus
           </button>
         )}
       </div>
-      <h1 className="mt-8 text-2xl font-light tracking-tight text-neutral-100">{course.topic}</h1>
+      <h1 className="mt-8 text-2xl font-light tracking-tight text-fg">{course.topic}</h1>
 
       <div className="mt-8 space-y-8">
         {course.messages.map((m, i) => (
@@ -244,23 +244,23 @@ function Session({ course, onBack }: { course: Course; onBack: () => void }) {
       {!started && streaming == null && (
         <button
           onClick={() => send(`Teach me ${course.topic}.${course.goal ? ` My goal: ${course.goal}` : ""}`)}
-          className="mt-4 rounded-full border border-neutral-800 px-5 py-2 text-sm text-neutral-200 transition hover:border-neutral-500"
+          className="mt-4 rounded-full border border-line px-5 py-2 text-sm text-fg transition hover:border-muted"
         >
           Begin diagnostic
         </button>
       )}
 
-      {error && <p className="mt-6 text-sm text-red-400">{error}</p>}
+      {error && <p className="mt-6 text-sm text-danger">{error}</p>}
 
       {started && (
-        <div className="sticky bottom-0 mt-10 bg-[#0a0a0a] pb-6 pt-3">
+        <div className="sticky bottom-0 mt-10 bg-bg pb-6 pt-3">
           <div className="mb-2 flex flex-wrap gap-4">
             {COMMANDS.map((c) => (
               <button
                 key={c}
                 onClick={() => send(c)}
                 disabled={streaming != null}
-                className="text-xs text-neutral-600 hover:text-neutral-300 disabled:opacity-40"
+                className="text-xs text-faint hover:text-ink disabled:opacity-40"
               >
                 {c}
               </button>
@@ -271,7 +271,7 @@ function Session({ course, onBack }: { course: Course; onBack: () => void }) {
               e.preventDefault();
               send(input);
             }}
-            className="border-b border-neutral-800 focus-within:border-neutral-600"
+            className="border-b border-line focus-within:border-faint"
           >
             <textarea
               value={input}
@@ -284,11 +284,11 @@ function Session({ course, onBack }: { course: Course; onBack: () => void }) {
               }}
               rows={Math.min(8, Math.max(1, input.split("\n").length))}
               placeholder={streaming != null ? "Tutor is thinking…" : "Your answer… (Shift+Enter for new line)"}
-              className="w-full resize-none bg-transparent py-2 text-neutral-100 outline-none placeholder:text-neutral-600"
+              className="w-full resize-none bg-transparent py-2 text-fg outline-none placeholder:text-faint"
             />
           </form>
           {streaming != null && (
-            <button onClick={() => abortRef.current?.abort()} className="mt-2 text-xs text-neutral-600 hover:text-neutral-300">
+            <button onClick={() => abortRef.current?.abort()} className="mt-2 text-xs text-faint hover:text-ink">
               Stop
             </button>
           )}
@@ -308,7 +308,7 @@ function TimerBadge({ endsAt }: { endsAt: number }) {
   }, []);
   const left = now ? Math.max(0, endsAt - now) : 0;
   return (
-    <span className="font-mono tabular-nums text-neutral-400">
+    <span className="font-mono tabular-nums text-accent">
       {String(Math.floor(left / 60_000)).padStart(2, "0")}:{String(Math.floor((left % 60_000) / 1000)).padStart(2, "0")}
     </span>
   );
@@ -316,15 +316,15 @@ function TimerBadge({ endsAt }: { endsAt: number }) {
 
 function Message({ role, text }: { role: string; text: string }) {
   if (role === "user") {
-    return <p className="whitespace-pre-wrap border-l border-neutral-800 pl-4 text-neutral-400">{text}</p>;
+    return <p className="whitespace-pre-wrap border-l border-line pl-4 text-accent">{text}</p>;
   }
   // Split fenced code blocks (skill maps, code) into monospace.
   const parts = text.split(/```[a-z]*\n?/);
   return (
-    <div className="space-y-3 leading-relaxed text-neutral-200">
+    <div className="space-y-3 leading-relaxed text-fg">
       {parts.map((p, i) =>
         i % 2 ? (
-          <pre key={i} className="overflow-x-auto rounded-md bg-neutral-900/60 p-4 font-mono text-xs leading-relaxed text-neutral-300">
+          <pre key={i} className="overflow-x-auto rounded-md bg-subtle p-4 font-mono text-xs leading-relaxed text-ink">
             {p.replace(/\n$/, "")}
           </pre>
         ) : (

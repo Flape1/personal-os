@@ -12,9 +12,19 @@ export const metadata: Metadata = {
   description: "A minimal personal OS",
 };
 
+const themeInitScript = `(function(){try{var t=localStorage.getItem("os.theme");var r=t==="light"?"light":t==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",r)}catch(e){}})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="min-h-full font-sans">
         <div className="mx-auto max-w-2xl px-6 pb-24">
           <Nav />

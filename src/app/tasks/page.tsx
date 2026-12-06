@@ -28,7 +28,7 @@ export default function TasksPage() {
     <button
       key={id}
       onClick={() => setFilter(id)}
-      className={`text-sm transition ${filter === id ? "text-neutral-100" : "text-neutral-600 hover:text-neutral-300"}`}
+      className={`text-sm transition ${filter === id ? "text-fg" : "text-faint hover:text-ink"}`}
     >
       {label}
     </button>
@@ -36,7 +36,7 @@ export default function TasksPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-light tracking-tight text-neutral-100">Tasks</h1>
+      <h1 className="text-3xl font-light tracking-tight text-fg">Tasks</h1>
 
       <div className="mt-6 flex flex-wrap items-center gap-5">
         {chip("all", "All")}
@@ -50,13 +50,13 @@ export default function TasksPage() {
           ),
         )}
         {chip("none", "Inbox")}
-        <button onClick={() => setEditing((e) => !e)} className="ml-auto text-xs text-neutral-600 hover:text-neutral-300">
+        <button onClick={() => setEditing((e) => !e)} className="ml-auto text-xs text-faint hover:text-ink">
           {editing ? "Done" : "Edit projects"}
         </button>
       </div>
 
       {editing && (
-        <div className="mt-4 space-y-2 border-l border-neutral-800 pl-4">
+        <div className="mt-4 space-y-2 border-l border-line pl-4">
           {projects.map((p) => {
             const set = (patch: Partial<typeof p>) =>
               setProjects((ps) => ps.map((x) => (x.id === p.id ? { ...x, ...patch } : x)));
@@ -79,7 +79,7 @@ export default function TasksPage() {
                 <input
                   value={p.name}
                   onChange={(e) => set({ name: e.target.value })}
-                  className="flex-1 border-b border-neutral-800 bg-transparent py-1 text-sm text-neutral-200 outline-none focus:border-neutral-600"
+                  className="flex-1 border-b border-line bg-transparent py-1 text-sm text-fg outline-none focus:border-faint"
                 />
                 <button
                   onClick={() => {
@@ -89,7 +89,7 @@ export default function TasksPage() {
                     setProjects((ps) => ps.filter((x) => x.id !== p.id));
                     if (filter === p.id) setFilter("all");
                   }}
-                  className="text-xs text-neutral-700 opacity-0 hover:text-red-400 group-hover:opacity-100"
+                  className="text-xs text-faint opacity-0 hover:text-danger group-hover:opacity-100"
                 >
                   Delete
                 </button>
@@ -108,11 +108,11 @@ export default function TasksPage() {
             }}
             className="flex items-center gap-3 pt-2"
           >
-            <span className="w-8 text-center text-neutral-600">+</span>
+            <span className="w-8 text-center text-faint">+</span>
             <input
               name="name"
               placeholder="New project name ↵"
-              className="flex-1 bg-transparent py-1 text-sm text-neutral-300 outline-none placeholder:text-neutral-600"
+              className="flex-1 bg-transparent py-1 text-sm text-ink outline-none placeholder:text-faint"
             />
           </form>
         </div>
@@ -127,20 +127,20 @@ export default function TasksPage() {
           <TaskItem key={t.id} task={t} />
         ))}
       </ul>
-      {open.length === 0 && <p className="py-6 text-sm text-neutral-600">All clear.</p>}
+      {open.length === 0 && <p className="py-6 text-sm text-faint">All clear.</p>}
 
       {done.length > 0 && (
         <Section
           title={`Completed · ${done.length}`}
           hint={
             <span className="flex gap-4">
-              <button onClick={() => setShowDone((s) => !s)} className="hover:text-neutral-300">
+              <button onClick={() => setShowDone((s) => !s)} className="hover:text-ink">
                 {showDone ? "Hide" : "Show"}
               </button>
               {showDone && (
                 <button
                   onClick={() => setTasks((prev) => prev.filter((t) => !done.some((d) => d.id === t.id)))}
-                  className="hover:text-red-400"
+                  className="hover:text-danger"
                 >
                   Clear
                 </button>

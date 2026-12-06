@@ -27,43 +27,43 @@ export default function TaskItem({ task }: { task: Task }) {
         <Check done={task.done} onClick={() => update({ done: !task.done, doneAt: task.done ? null : Date.now() })} />
         <div className="min-w-0 flex-1">
           <button onClick={() => setExpanded((e) => !e)} className="block text-left">
-            <span className={task.done ? "text-neutral-600 line-through" : "text-neutral-200"}>{task.title}</span>
+            <span className={task.done ? "text-faint line-through" : "text-fg"}>{task.title}</span>
           </button>
           <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
             {project && (
-              <span className="flex items-center gap-1.5 text-neutral-500">
+              <span className="flex items-center gap-1.5 text-muted">
                 <ProjectMark project={project} />
                 {project.name}
               </span>
             )}
             {task.due && !task.done && <span className={dueTone(task.due)}>{dueLabel(task.due)}</span>}
             {subs.length > 0 && (
-              <button onClick={() => setExpanded((e) => !e)} className="text-neutral-500 hover:text-neutral-300">
+              <button onClick={() => setExpanded((e) => !e)} className="text-muted hover:text-ink">
                 {doneSubs}/{subs.length} steps
               </button>
             )}
             {!expanded && !task.done && nextStep && (
-              <span className="text-neutral-500">
+              <span className="text-muted">
                 next: {nextStep.title}
                 {nextStep.due && <span className={`ml-1 ${dueTone(nextStep.due)}`}>· {dueLabel(nextStep.due)}</span>}
               </span>
             )}
           </p>
         </div>
-        <div className="flex gap-3 text-xs text-neutral-600 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+        <div className="flex gap-3 text-xs text-faint opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
           {!task.done && (
-            <button onClick={() => setExpanded((e) => !e)} className="hover:text-neutral-200">
+            <button onClick={() => setExpanded((e) => !e)} className="hover:text-fg">
               Steps
             </button>
           )}
           {!task.done && (
-            <button onClick={() => update({ today: pinned ? null : todayKey() })} className="hover:text-neutral-200">
+            <button onClick={() => update({ today: pinned ? null : todayKey() })} className="hover:text-fg">
               {pinned ? "Unpin" : "Today"}
             </button>
           )}
           <button
             onClick={() => setTasks((prev) => prev.filter((t) => t.id !== task.id))}
-            className="hover:text-red-400"
+            className="hover:text-danger"
           >
             Delete
           </button>
@@ -71,7 +71,7 @@ export default function TaskItem({ task }: { task: Task }) {
       </div>
 
       {expanded && (
-        <div className="ml-7 mt-2 border-l border-neutral-800 pl-4">
+        <div className="ml-7 mt-2 border-l border-line pl-4">
           <ul>
             {subs.map((s) => (
               <li key={s.id} className="group flex items-center gap-3 py-1.5">
@@ -84,13 +84,13 @@ export default function TaskItem({ task }: { task: Task }) {
                     )
                   }
                 />
-                <span className={`flex-1 text-sm ${s.done ? "text-neutral-600 line-through" : "text-neutral-300"}`}>
+                <span className={`flex-1 text-sm ${s.done ? "text-faint line-through" : "text-ink"}`}>
                   {s.title}
                 </span>
                 {s.due && !s.done && <span className={`text-xs ${dueTone(s.due)}`}>{dueLabel(s.due)}</span>}
                 <button
                   onClick={() => setSubs((all) => all.filter((x) => x.id !== s.id))}
-                  className="text-xs text-neutral-700 opacity-0 hover:text-red-400 group-hover:opacity-100"
+                  className="text-xs text-faint opacity-0 hover:text-danger group-hover:opacity-100"
                   aria-label="Delete step"
                 >
                   ✕
@@ -111,7 +111,7 @@ function Check({ done, onClick, small }: { done: boolean; onClick: () => void; s
       aria-label={done ? "Mark incomplete" : "Mark complete"}
       onClick={onClick}
       className={`shrink-0 rounded-full border transition ${small ? "h-3 w-3" : "mt-1 h-4 w-4"} ${
-        done ? "border-neutral-600 bg-neutral-600" : "border-neutral-600 hover:border-neutral-300"
+        done ? "border-faint bg-faint" : "border-faint hover:border-ink"
       }`}
     />
   );
@@ -136,13 +136,13 @@ function SubtaskForm({ onAdd }: { onAdd: (title: string, due: string | null) => 
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Add a step… (e.g. research, draft, submit)"
-        className="flex-1 bg-transparent text-sm text-neutral-300 outline-none placeholder:text-neutral-700"
+        className="flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
       />
       <input
         type="date"
         value={due}
         onChange={(e) => setDue(e.target.value)}
-        className="bg-transparent text-xs text-neutral-500 outline-none"
+        className="bg-transparent text-xs text-muted outline-none"
       />
     </form>
   );
