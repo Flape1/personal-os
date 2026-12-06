@@ -96,10 +96,14 @@ Numeric counters (`doneToday`, `focusToday`, `streak`, countdown) use `tabular-n
   - *Open*: `h-4 w-4 rounded-full border border-neutral-600 hover:border-neutral-300`, `text-neutral-200` title, metadata line (`project` dot + name, `dueLabel` in `dueTone`).
   - *Completed*: Filled circle (`bg-neutral-600`), `text-neutral-600 line-through` title, due label hidden, `Today`/`Unpin` action hidden.
   - *Row actions*: Hidden at rest (`opacity-0`), revealed on `group-hover:opacity-100` or `focus-within:opacity-100` (`Today`/`Unpin`, `Delete`).
-- **`TaskForm`** (`src/components/TaskForm.tsx`): Borderless inputs inside a `border-b border-neutral-800 pb-3 focus-within:border-neutral-600` container. Includes title input (`pinToday` switches placeholder and auto-pins to `todayKey()`), project `<select>`, `Due` `<input type="date">`, and `Add ↵` submit.
+- **`TaskForm`** (`src/components/TaskForm.tsx`): Borderless inputs inside a `border-b border-line pb-3 focus-within:border-faint` container. Includes title input (`pinToday` switches placeholder and auto-pins to `todayKey()`), project `Select` (with `ProjectMark`), `DatePicker`, and `Add ↵` submit.
 - **`FocusTimer`** (`src/components/FocusTimer.tsx`):
-  - *Idle*: Flex row with open-task `<select>` and preset pill buttons (`25 min`, `50 min`, `rounded-full border border-neutral-800 hover:border-neutral-500`).
+  - *Idle*: Flex row with open-task `Select` and preset pill buttons (`25 min`, `50 min`, `rounded-full border border-line hover:border-muted`).
   - *Running*: Centered `text-6xl font-mono` countdown, active task title (or `"Focusing"`), and subtle `Stop` button. Logs whole elapsed minutes on stop or completion and fires a browser `Notification` when granted.
+- **Custom UI primitives** (`src/components/ui/`):
+  - **`DatePicker`** (`DatePicker.tsx`): Quiet text trigger (`"Due"`, `"Today"`, `"Tomorrow"`, or `"Fri, Dec 12"`) opening a `bg-surface` `border-line` `rounded-lg` calendar popover with quick chips (`Today`, `Tomorrow`, `Next week`, `Clear`), month navigation, ringed today, inverse `bg-fg text-bg` selection, and full arrow-key grid navigation.
+  - **`Select`** (`Select.tsx`): Plain text + chevron trigger opening a `bg-surface` listbox popover with `bg-subtle` hover/active highlight, selected checkmark, optional leading node (`ProjectMark`) and right-side tag (`free`), type-ahead/arrow keyboard navigation, and an inline filter input when there are > 12 options (e.g. Learn provider models).
+  - **`ColorSwatches`** (`ColorSwatches.tsx`): Dot trigger in the `/tasks` project editor opening a small popover row of 8 curated swatches compatible with both dark and light themes via `--dot-filter`.
 - **`Backup`** (`src/components/Backup.tsx`): Always renders quiet `Save backup` / `Restore backup` text actions in `<footer>`. When `hasData && current !== saved` (`dirty`), shows a floating `Save backup` pill (`fixed bottom-6 right-6 rounded-full border border-neutral-700 bg-neutral-900 shadow-lg`).
 - **Notes list & editor** (`src/app/notes/page.tsx`):
   - *List*: `Notes` heading + `+ New`, chronological rows by `updatedAt` showing title (`"Untitled"` fallback) and `date · 80-char excerpt`.
