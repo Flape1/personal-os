@@ -3,7 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import type Anthropic from "@anthropic-ai/sdk";
 import { uid, useHydrated, useStore } from "@/lib/store";
-import { Course, describeError, MODELS, streamReply, useAI, useCourses } from "@/lib/tutor";
+import {
+  Course,
+  describeError,
+  fetchModels,
+  isConfigured,
+  MODELS,
+  type ModelOption,
+  PROVIDERS,
+  type Provider,
+  streamReply,
+  useAI,
+  useCourses,
+} from "@/lib/tutor";
 
 const SUGGESTED = [
   { topic: "Agentic AI engineering", goal: "Build and ship production LLM agents: API calls, tool use, agent loops, RAG, evals, MCP, multi-agent systems." },
@@ -18,7 +30,7 @@ function Learn() {
   const [courses, setCourses] = useCourses();
   const [ai] = useAI();
   const [openId, setOpenId] = useState<string | null>(null);
-  const [settings, setSettings] = useState(!ai.apiKey);
+  const [settings, setSettings] = useState(!isConfigured(ai));
   const course = courses.find((c) => c.id === openId);
 
   if (course) return <Session course={course} onBack={() => setOpenId(null)} />;
@@ -74,40 +86,124 @@ function Learn() {
 
 function Settings({ onDone }: { onDone: () => void }) {
   const [ai, setAI] = useAI();
-  const [key, setKey] = useState(ai.apiKey);
+  const [draft, setDraft] = useState(ai);
+  const [models, setModels] = useState<ModelOption[]>([]);
+  const p = draft.provider;
+  const info = PROVIDERS[p];
+  const key = draft.keys[p] ?? "";
+  const model = draft.models[p] ?? "";
+  const canList = p !== "anthropic" && (p === "openrouter" || !!key || p === "custom") && (p !== "custom" || !!draft.customBaseUrl.trim());
+
+  useEffect(() => {
+    if (!canList) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      fetchModels(draft, ctrl.signal)
+        .then(setModels)
+        .catch(() => !ctrl.signal.aborted && setModels([]));
+    }, 400);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canList, p, key, draft.customBaseUrl]);
+
+  const shown = canList ? models : [];
+  const field = "mt-1 block w-full border-b border-line bg-transparent py-1.5 text-sm text-fg outline-none focus:border-faint";
+  const setModel = (m: string) => setDraft((d) => ({ ...d, models: { ...d.models, [p]: m } }));
+
   return (
     <div className="mt-8 space-y-4 border-l border-line pl-4">
       <label className="block text-sm text-muted">
-        Anthropic API key
-        <input
-          type="password"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          placeholder="sk-ant-…"
-          className="mt-1 block w-full border-b border-line bg-transparent py-1.5 font-mono text-sm text-fg outline-none focus:border-faint"
-        />
-      </label>
-      <label className="block text-sm text-muted">
-        Model
+        Provider
         <select
-          value={ai.model}
-          onChange={(e) => setAI((a) => ({ ...a, model: e.target.value }))}
+          value={p}
+          onChange={(e) => {
+            setModels([]);
+            setDraft((d) => ({ ...d, provider: e.target.value as Provider }));
+          }}
           className="mt-1 block bg-transparent text-sm text-ink outline-none"
         >
-          {MODELS.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.label}
+          {(Object.keys(PROVIDERS) as Provider[]).map((k) => (
+            <option key={k} value={k}>
+              {PROVIDERS[k].label}
             </option>
           ))}
         </select>
       </label>
+      {p === "custom" && (
+        <label className="block text-sm text-muted">
+          Base URL
+          <input
+            value={draft.customBaseUrl}
+            onChange={(e) => setDraft((d) => ({ ...d, customBaseUrl: e.target.value }))}
+            placeholder="https://example.com/v1"
+            className={`${field} font-mono`}
+          />
+        </label>
+      )}
+      <label className="block text-sm text-muted">
+        API key
+        <input
+          type="password"
+          value={key}
+          onChange={(e) => setDraft((d) => ({ ...d, keys: { ...d.keys, [p]: e.target.value } }))}
+          placeholder={info.keyPlaceholder}
+          className={`${field} font-mono`}
+        />
+      </label>
+      <div className="text-sm text-muted">
+        Model
+        {p === "anthropic" ? (
+          <select
+            value={model || MODELS[0].id}
+            onChange={(e) => setModel(e.target.value)}
+            className="mt-1 block bg-transparent text-sm text-ink outline-none"
+          >
+            {MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <>
+            {shown.length > 0 && (
+              <select
+                value={shown.some((m) => m.id === model) ? model : ""}
+                onChange={(e) => e.target.value && setModel(e.target.value)}
+                className="mt-1 block w-full bg-transparent text-sm text-ink outline-none"
+              >
+                <option value="">Select a model…</option>
+                {shown.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            )}
+            <input
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              placeholder="or type a model id"
+              className={`${field} font-mono`}
+            />
+          </>
+        )}
+      </div>
       <p className="text-xs leading-relaxed text-faint">
-        Get a key at console.anthropic.com. It stays in this browser only, is sent straight to Anthropic, and is
-        never included in backups.
+        {info.hint} Your key stays in this browser only, is sent straight to {info.label}, and is never included in
+        backups.
       </p>
       <button
         onClick={() => {
-          setAI((a) => ({ ...a, apiKey: key.trim() }));
+          setAI({
+            ...draft,
+            keys: Object.fromEntries(Object.entries(draft.keys).map(([k, v]) => [k, v.trim()])),
+            models: Object.fromEntries(Object.entries(draft.models).map(([k, v]) => [k, v.trim()])),
+            customBaseUrl: draft.customBaseUrl.trim(),
+          });
           onDone();
         }}
         className="text-sm text-ink hover:text-fg"
@@ -186,7 +282,7 @@ function Session({ course, onBack }: { course: Course; onBack: () => void }) {
 
   async function send(text: string) {
     if (!text.trim() || streaming != null) return;
-    if (!ai.apiKey) return setError("Add your API key in Learn → Settings first.");
+    if (!isConfigured(ai)) return setError("Add your API key in Learn → Settings first.");
     setError(null);
     setInput("");
     const messages: Anthropic.MessageParam[] = [...course.messages, { role: "user", content: text.trim() }];
@@ -199,7 +295,7 @@ function Session({ course, onBack }: { course: Course; onBack: () => void }) {
       await streamReply(ai, course, messages, (d) => setStreaming((acc += d)), ctrl.signal);
       save([...messages, { role: "assistant", content: acc }]);
     } catch (e) {
-      const msg = describeError(e);
+      const msg = describeError(e, ai.provider);
       if (acc) save([...messages, { role: "assistant", content: acc }]);
       else save(course.messages); // roll back so they can resend
       if (msg) {

@@ -1,9 +1,16 @@
 "use client";
 
 import Anthropic from "@anthropic-ai/sdk";
+import { useCallback, useMemo } from "react";
 import { useStore } from "./store";
 
-export type AISettings = { apiKey: string; model: string };
+export type Provider = "anthropic" | "openrouter" | "gemini" | "xai" | "groq" | "custom";
+export type AISettings = {
+  provider: Provider;
+  keys: Record<string, string>;
+  models: Record<string, string>;
+  customBaseUrl: string;
+};
 export type Course = {
   id: string;
   topic: string;
@@ -19,8 +26,92 @@ export const MODELS = [
   { id: "claude-haiku-5-5", label: "Claude Haiku 5.5 (cheapest)" },
 ];
 
-// API key is stored separately and deliberately excluded from backups.
-export const useAI = () => useStore<AISettings>("os.ai", { apiKey: "", model: MODELS[0].id });
+export const PROVIDERS: Record<
+  Provider,
+  { label: string; base: string; hint: string; keyPlaceholder: string; needsKey: boolean }
+> = {
+  anthropic: {
+    label: "Anthropic",
+    base: "",
+    hint: "Get a key at console.anthropic.com (paid).",
+    keyPlaceholder: "sk-ant-…",
+    needsKey: true,
+  },
+  openrouter: {
+    label: "OpenRouter",
+    base: "https://openrouter.ai/api/v1",
+    hint: "Get a key at openrouter.ai/keys. Has free models (marked “free”).",
+    keyPlaceholder: "sk-or-…",
+    needsKey: true,
+  },
+  gemini: {
+    label: "Google Gemini",
+    base: "https://generativelanguage.googleapis.com/v1beta/openai",
+    hint: "Free tier: get a key at aistudio.google.com.",
+    keyPlaceholder: "AIza…",
+    needsKey: true,
+  },
+  xai: {
+    label: "xAI (Grok)",
+    base: "https://api.x.ai/v1",
+    hint: "Get a key at console.x.ai.",
+    keyPlaceholder: "xai-…",
+    needsKey: true,
+  },
+  groq: {
+    label: "Groq",
+    base: "https://api.groq.com/openai/v1",
+    hint: "Free tier: get a key at console.groq.com.",
+    keyPlaceholder: "gsk_…",
+    needsKey: true,
+  },
+  custom: {
+    label: "Custom (OpenAI-compatible)",
+    base: "",
+    hint: "Any OpenAI-compatible endpoint, e.g. a local server. Key is optional.",
+    keyPlaceholder: "optional",
+    needsKey: false,
+  },
+};
+
+const DEFAULTS: AISettings = {
+  provider: "anthropic",
+  keys: {},
+  models: { anthropic: MODELS[0].id },
+  customBaseUrl: "",
+};
+
+// Migrates the old { apiKey, model } shape.
+function normalize(raw: unknown): AISettings {
+  const r = (raw ?? {}) as Partial<AISettings> & { apiKey?: string; model?: string };
+  if (r.provider && r.keys) {
+    return { ...DEFAULTS, ...r, models: { ...DEFAULTS.models, ...r.models } } as AISettings;
+  }
+  return {
+    ...DEFAULTS,
+    keys: r.apiKey ? { anthropic: r.apiKey } : {},
+    models: { anthropic: r.model || MODELS[0].id },
+  };
+}
+
+export const baseUrlFor = (s: AISettings) =>
+  (s.provider === "custom" ? s.customBaseUrl : PROVIDERS[s.provider].base).trim().replace(/\/+$/, "");
+
+/** Whether the active provider is ready to use (Custom may have no key). */
+export const isConfigured = (s: AISettings) =>
+  s.provider === "custom" ? !!s.customBaseUrl.trim() && !!s.models.custom : !!s.keys[s.provider];
+
+// Keys are stored separately and deliberately excluded from backups.
+export function useAI() {
+  const [raw, setRaw] = useStore<unknown>("os.ai", null);
+  const ai = useMemo(() => normalize(raw), [raw]);
+  const setAI = useCallback(
+    (next: AISettings | ((p: AISettings) => AISettings)) =>
+      setRaw((prev: unknown) => (typeof next === "function" ? next(normalize(prev)) : next)),
+    [setRaw],
+  );
+  return [ai, setAI] as const;
+}
 export const useCourses = () => useStore<Course[]>("os.courses", []);
 
 const SYSTEM = `You are a personal Socratic tutor inside the learner's personal OS. The learner has explicitly opened a tutoring session, so skip any "quick answer or teach?" check and start teaching. Take them from their current level to genuine mastery using the maieutic (Socratic) method: teach primarily by asking questions that force them to reason, predict, and explain, not by lecturing. The learner struggles with procrastination, so keep each message short, concrete, and easy to respond to.
@@ -75,9 +166,11 @@ export async function streamReply(
   onText: (delta: string) => void,
   signal: AbortSignal,
 ) {
-  const client = new Anthropic({ apiKey: settings.apiKey, dangerouslyAllowBrowser: true });
+  if (settings.provider !== "anthropic") return streamOpenAI(settings, course, messages, onText, signal);
+  const model = settings.models.anthropic || MODELS[0].id;
+  const client = new Anthropic({ apiKey: settings.keys.anthropic, dangerouslyAllowBrowser: true });
   const params = {
-    model: settings.model,
+    model,
     max_tokens: 16000,
     system: systemFor(course),
     messages,
@@ -86,7 +179,7 @@ export async function streamReply(
   };
   // Refusal fallback where the server supports it (Opus/Sonnet 5.5).
   let final: { stop_reason: string | null };
-  if (settings.model === "claude-haiku-5-5") {
+  if (model === "claude-haiku-5-5") {
     const stream = client.messages.stream(params, { signal });
     stream.on("text", onText);
     final = await stream.finalMessage();
@@ -102,11 +195,119 @@ export async function streamReply(
   return final;
 }
 
-export function describeError(e: unknown) {
+class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function headersFor(provider: Provider, key: string) {
+  const h: Record<string, string> = { "Content-Type": "application/json" };
+  if (key) h.Authorization = `Bearer ${key}`;
+  if (provider === "openrouter") {
+    h["HTTP-Referer"] = window.location.origin;
+    h["X-Title"] = "OS";
+  }
+  return h;
+}
+
+async function failFrom(res: Response): Promise<never> {
+  let msg = res.statusText;
+  try {
+    const j = await res.json();
+    msg = j?.error?.message ?? (Array.isArray(j) ? j[0]?.error?.message : undefined) ?? msg;
+  } catch {}
+  throw new HttpError(res.status, msg);
+}
+
+async function streamOpenAI(
+  settings: AISettings,
+  course: Course,
+  messages: Anthropic.MessageParam[],
+  onText: (delta: string) => void,
+  signal: AbortSignal,
+) {
+  const { provider } = settings;
+  const res = await fetch(`${baseUrlFor(settings)}/chat/completions`, {
+    method: "POST",
+    headers: headersFor(provider, settings.keys[provider] ?? ""),
+    signal,
+    body: JSON.stringify({
+      model: settings.models[provider],
+      stream: true,
+      messages: [
+        { role: "system", content: systemFor(course) },
+        ...messages.map((m) => ({ role: m.role, content: typeof m.content === "string" ? m.content : "" })),
+      ],
+    }),
+  });
+  if (!res.ok) await failFrom(res);
+  if (!res.body) throw new Error("Empty response from provider.");
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  let stop: string | null = null;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop() ?? "";
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t.startsWith("data:")) continue;
+      const data = t.slice(5).trim();
+      if (data === "[DONE]") return { stop_reason: stop };
+      try {
+        const choice = JSON.parse(data).choices?.[0];
+        const delta = choice?.delta?.content;
+        if (typeof delta === "string" && delta) onText(delta);
+        if (choice?.finish_reason) stop = choice.finish_reason;
+      } catch {}
+    }
+  }
+  return { stop_reason: stop };
+}
+
+export type ModelOption = { id: string; label: string; free?: boolean };
+
+export async function fetchModels(settings: AISettings, signal?: AbortSignal): Promise<ModelOption[]> {
+  const { provider } = settings;
+  const res = await fetch(`${baseUrlFor(settings)}/models`, {
+    headers: headersFor(provider, settings.keys[provider] ?? ""),
+    signal,
+  });
+  if (!res.ok) await failFrom(res);
+  const json = await res.json();
+  const list: { id: string; pricing?: { prompt?: string } }[] = json.data ?? json.models ?? [];
+  const out = list
+    .filter((m) => typeof m.id === "string")
+    .map((m) => {
+      const id = provider === "gemini" ? m.id.replace(/^models\//, "") : m.id;
+      const free = provider === "openrouter" && (id.endsWith(":free") || Number(m.pricing?.prompt) === 0 && m.pricing?.prompt != null);
+      return { id, label: id, free };
+    })
+    .sort((a, b) => Number(!!b.free) - Number(!!a.free) || a.id.localeCompare(b.id));
+  return out.map((m) => (m.free ? { ...m, label: `${m.id} — free` } : m));
+}
+
+export function describeError(e: unknown, provider: Provider = "anthropic") {
+  if (e instanceof Anthropic.APIUserAbortError) return null;
+  if (e instanceof DOMException && e.name === "AbortError") return null;
+  const name = PROVIDERS[provider].label;
+  const unreachable = `Couldn't reach ${name} from the browser (it may block browser requests) — try OpenRouter or another provider.`;
+  if (e instanceof HttpError) {
+    if (e.status === 401 || e.status === 403) return "Your API key was rejected. Check it in Settings.";
+    if (e.status === 429) return "Rate limited — wait a moment and try again.";
+    return `API error ${e.status}: ${e.message}`;
+  }
+  if (e instanceof TypeError || e instanceof Anthropic.APIConnectionError) return unreachable;
   if (e instanceof Anthropic.AuthenticationError) return "Your API key was rejected. Check it in Settings.";
   if (e instanceof Anthropic.PermissionDeniedError) return "This key can't use that model.";
   if (e instanceof Anthropic.RateLimitError) return "Rate limited — wait a moment and try again.";
-  if (e instanceof Anthropic.APIUserAbortError) return null;
   if (e instanceof Anthropic.APIError) return `API error ${e.status ?? ""}: ${e.message}`;
   return e instanceof Error ? e.message : "Something went wrong.";
 }
