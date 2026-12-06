@@ -62,7 +62,7 @@ export default function IconPicker({ project, onChange, ariaLabel = "Icon" }: Pr
               <button
                 key={key}
                 type="button"
-                aria-label={key}
+                aria-label={key === "grad" ? "Graduation cap" : key[0].toUpperCase() + key.slice(1)}
                 aria-pressed={project.icon === key}
                 onClick={() => pick(key)}
                 className={`flex h-7 w-7 items-center justify-center rounded-md transition hover:bg-subtle ${project.icon === key ? "bg-subtle" : ""}`}
