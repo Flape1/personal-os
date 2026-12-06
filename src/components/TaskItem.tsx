@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Subtask, Task, useProjects, useTasks } from "@/lib/data";
 import { dueLabel, dueTone, todayKey } from "@/lib/date";
 import { uid } from "@/lib/store";
+import ProjectMark from "./ProjectMark";
 
 export default function TaskItem({ task }: { task: Task }) {
   const [, setTasks] = useTasks();
@@ -31,7 +32,7 @@ export default function TaskItem({ task }: { task: Task }) {
           <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
             {project && (
               <span className="flex items-center gap-1.5 text-neutral-500">
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: project.color }} />
+                <ProjectMark project={project} />
                 {project.name}
               </span>
             )}

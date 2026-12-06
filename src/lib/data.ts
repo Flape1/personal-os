@@ -2,7 +2,7 @@
 
 import { useStore } from "./store";
 
-export type Project = { id: string; name: string; color: string };
+export type Project = { id: string; name: string; color: string; emoji?: string };
 
 export type Subtask = { id: string; title: string; done: boolean; due: string | null; doneAt: number | null };
 
@@ -31,7 +31,7 @@ export type Note = { id: string; title: string; body: string; updatedAt: number 
 export type FocusSession = { date: string; minutes: number; taskId: string | null };
 
 export const DEFAULT_PROJECTS: Project[] = [
-  { id: "uni", name: "University", color: "#f59e0b" },
+  { id: "uni", name: "University", color: "#f59e0b", emoji: "🎓" },
   { id: "p1", name: "Project A", color: "#38bdf8" },
   { id: "p2", name: "Project B", color: "#a78bfa" },
 ];

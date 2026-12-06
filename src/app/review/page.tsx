@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ProjectMark from "@/components/ProjectMark";
 import Section from "@/components/Section";
 import { useFocus, useProjects, useReflections, useTasks } from "@/lib/data";
 import { shortDate, todayKey, weekDays } from "@/lib/date";
@@ -45,7 +46,7 @@ function Review() {
   const met = deadlines.filter((d) => d.status === "met").length;
 
   // Per-project breakdown
-  const byProject = [...projects, { id: null as string | null, name: "Inbox", color: "#525252" }].map((p) => {
+  const byProject = [...projects, { id: null as string | null, name: "Inbox", color: "#525252", emoji: undefined as string | undefined }].map((p) => {
     const ids = new Set(tasks.filter((t) => t.projectId === p.id).map((t) => t.id));
     const mins = weekFocus.filter((f) => f.taskId && ids.has(f.taskId)).reduce((s, f) => s + f.minutes, 0);
     const done = completed.filter((t) => t.projectId === p.id).length;
@@ -118,7 +119,7 @@ function Review() {
               <li key={p.id ?? "none"} className="text-sm">
                 <div className="flex justify-between">
                   <span className="flex items-center gap-2 text-neutral-300">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: p.color }} />
+                    <ProjectMark project={{ ...p, id: p.id ?? "" }} />
                     {p.name}
                   </span>
                   <span className="tabular-nums text-neutral-500">
