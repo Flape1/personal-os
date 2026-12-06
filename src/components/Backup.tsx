@@ -3,7 +3,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { EVENT } from "@/lib/store";
 
-const KEYS = ["os.tasks", "os.notes", "os.projects", "os.focus"];
+const KEYS = ["os.tasks", "os.notes", "os.projects", "os.focus", "os.reflections"];
 const MARK = "os.lastBackup";
 
 function subscribe(cb: () => void) {

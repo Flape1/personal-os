@@ -4,6 +4,8 @@ import { useStore } from "./store";
 
 export type Project = { id: string; name: string; color: string };
 
+export type Subtask = { id: string; title: string; done: boolean; due: string | null; doneAt: number | null };
+
 export type Task = {
   id: string;
   title: string;
@@ -13,7 +15,16 @@ export type Task = {
   today: string | null; // YYYY-MM-DD when pinned to "Today's focus"
   createdAt: number;
   doneAt: number | null;
+  subtasks?: Subtask[];
 };
+
+/** Earliest open date on a task: its own due date or any unfinished step's. */
+export function nextDue(t: Task): string | null {
+  const dates = [t.due, ...(t.subtasks ?? []).filter((s) => !s.done).map((s) => s.due)].filter(Boolean) as string[];
+  return dates.sort()[0] ?? null;
+}
+
+export const useReflections = () => useStore<Record<string, string>>("os.reflections", {});
 
 export type Note = { id: string; title: string; body: string; updatedAt: number };
 

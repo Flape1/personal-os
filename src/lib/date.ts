@@ -29,3 +29,19 @@ export function dueTone(due: string) {
   if (n <= 3) return "text-yellow-200/80";
   return "text-neutral-500";
 }
+
+/** The 7 day keys (Mon–Sun) of the week `offset` weeks from this one. */
+export function weekDays(offset = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + offset * 7);
+  return Array.from({ length: 7 }, (_, i) => {
+    const x = new Date(d);
+    x.setDate(d.getDate() + i);
+    return todayKey(x);
+  });
+}
+
+export function shortDate(key: string) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}

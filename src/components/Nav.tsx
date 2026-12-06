@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "Today" },
   { href: "/tasks", label: "Tasks" },
   { href: "/notes", label: "Notes" },
+  { href: "/review", label: "Review" },
 ];
 
 export default function Nav() {

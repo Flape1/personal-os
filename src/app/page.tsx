@@ -5,12 +5,13 @@ import FocusTimer from "@/components/FocusTimer";
 import Section from "@/components/Section";
 import TaskForm from "@/components/TaskForm";
 import TaskItem from "@/components/TaskItem";
-import { useFocus, useTasks } from "@/lib/data";
+import { nextDue, useFocus, useTasks } from "@/lib/data";
 import { daysUntil, todayKey } from "@/lib/date";
 import { useHydrated } from "@/lib/store";
 
-const byDue = (a: { due: string | null }, b: { due: string | null }) =>
-  (a.due ?? "9999").localeCompare(b.due ?? "9999");
+import type { Task } from "@/lib/data";
+
+const byDue = (a: Task, b: Task) => (nextDue(a) ?? "9999").localeCompare(nextDue(b) ?? "9999");
 
 export default function Dashboard() {
   return useHydrated() ? <DashboardView /> : null;
@@ -22,8 +23,15 @@ function DashboardView() {
   const today = todayKey();
 
   const open = tasks.filter((t) => !t.done);
-  const overdue = open.filter((t) => t.due && daysUntil(t.due) < 0).sort(byDue);
-  const upcoming = open.filter((t) => t.due && daysUntil(t.due) >= 0 && daysUntil(t.due) <= 7).sort(byDue);
+  const dueIn = (t: Task) => {
+    const d = nextDue(t);
+    return d == null ? null : daysUntil(d);
+  };
+  const overdue = open.filter((t) => (dueIn(t) ?? 0) < 0).sort(byDue);
+  const upcoming = open.filter((t) => {
+    const n = dueIn(t);
+    return n != null && n >= 0 && n <= 7;
+  }).sort(byDue);
   const pinned = tasks.filter((t) => t.today === today && (!t.done || isToday(t.doneAt)));
 
   const doneToday = tasks.filter((t) => isToday(t.doneAt)).length;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Section from "@/components/Section";
 import TaskForm from "@/components/TaskForm";
 import TaskItem from "@/components/TaskItem";
-import { useProjects, useTasks } from "@/lib/data";
+import { nextDue, useProjects, useTasks } from "@/lib/data";
 import { useHydrated } from "@/lib/store";
 
 export default function TasksPage() {
@@ -20,7 +20,7 @@ export default function TasksPage() {
   const visible = tasks.filter((t) => filter === "all" || (filter === "none" ? !t.projectId : t.projectId === filter));
   const open = visible
     .filter((t) => !t.done)
-    .sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999") || b.createdAt - a.createdAt);
+    .sort((a, b) => (nextDue(a) ?? "9999").localeCompare(nextDue(b) ?? "9999") || b.createdAt - a.createdAt);
   const done = visible.filter((t) => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0));
 
   const chip = (id: string, label: React.ReactNode) => (
