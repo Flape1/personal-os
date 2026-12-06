@@ -62,9 +62,9 @@ export default function Backup() {
 
   return (
     <>
-      <footer className="mt-24 flex justify-center gap-6 text-xs text-neutral-700">
-        <button onClick={save} className="hover:text-neutral-400">Save backup</button>
-        <button onClick={() => fileRef.current?.click()} className="hover:text-neutral-400">Restore backup</button>
+      <footer className="mt-24 flex justify-center gap-6 text-xs text-faint">
+        <button onClick={save} className="hover:text-accent">Save backup</button>
+        <button onClick={() => fileRef.current?.click()} className="hover:text-accent">Restore backup</button>
         <input
           ref={fileRef}
           type="file"
@@ -80,7 +80,7 @@ export default function Backup() {
       {dirty && (
         <button
           onClick={save}
-          className="fixed bottom-6 right-6 rounded-full border border-neutral-700 bg-neutral-900 px-4 py-2 text-sm text-neutral-200 shadow-lg transition hover:border-neutral-500"
+          className="fixed bottom-6 right-6 rounded-full border border-line-strong bg-surface px-4 py-2 text-sm text-fg shadow-lg transition hover:border-muted"
         >
           Save backup
         </button>

@@ -1,6 +1,6 @@
 # OS Design System
 
-A minimal, dark-mode personal OS built for a university student juggling coursework and two side projects. Derived from the existing implementation in `src/app/` and `src/components/`. Refinements not yet in code are marked **Proposed**.
+A minimal personal OS (dark by default, with light and system modes) built for a university student juggling coursework and two side projects. Derived from the existing implementation in `src/app/` and `src/components/`. Refinements not yet in code are marked **Proposed**.
 
 ---
 
@@ -8,47 +8,54 @@ A minimal, dark-mode personal OS built for a university student juggling coursew
 
 - **Minimal by subtraction**: Single column, no sidebars, no cards, no modals (only native `confirm()`/`alert()` for destructive or error paths). Every element earns its pixels.
 - **Generous whitespace**: Vertical breathing room (`mt-14`, `mt-24`, `py-10`) replaces boxes, borders, and dividers as the primary grouping mechanism.
-- **Calm defaults**: Low-contrast neutral grays (`#0a0a0a` canvas, `#e5e5e5` text) keep the workspace quiet so attention stays on the work rather than the UI.
+- **Calm defaults**: Low-contrast neutral grays (`#0a0a0a` canvas / `#d4d4d4` ink in dark; `#fafafa` canvas / `#404040` ink in light) keep the workspace quiet so attention stays on the work rather than the UI.
 - **Urgency without anxiety**: Deadlines use a four-step color ramp—grey → soft yellow → amber → red—paired with plain-language labels (`due today`, `2 days overdue`) and a soft cap ("Pick up to 3" / "Keep it to 3") to counter procrastination and overwhelm without alarms or badges.
 
 ---
 
 ## 2. Color Tokens
 
-Global setup in `src/app/globals.css`: `color-scheme: dark`, canvas `#0a0a0a`, default ink `#e5e5e5`, text selection `#404040`.
+Themes are driven by semantic CSS variables in `src/app/globals.css`, exposed as Tailwind v4 utilities via `@theme inline` (`--color-*`).
 
-### Neutral Scale (Tailwind `neutral-*`)
+- **Dark (default)**: Defined on `:root` with `color-scheme: dark`.
+- **Light**: Applied via `[data-theme="light"]` on `<html>` with `color-scheme: light` so native controls (`<select>`, `<input type="date">`) match the active theme.
+- **Persistence & no-flash**: Choice (`"dark"` | `"light"` | `"system"`, defaulting to `"dark"`) is stored in `localStorage` under `os.theme`, resolved before first paint by an inline `<head>` script in `src/app/layout.tsx`, and synced on mount/OS change via `useTheme()` (`src/lib/theme.ts`).
 
-| Role | Value / Class | Usage |
-| :--- | :--- | :--- |
-| Canvas | `#0a0a0a` | Page background (`body`) |
-| Elevated surface | `bg-neutral-900` | Floating dirty-backup pill |
-| Selection | `#404040` | `::selection` highlight |
-| Subtle divider | `divide-neutral-900`, `border-neutral-800` | Notes list dividers, form/rename underlines, timer pills |
-| Focus / active border | `border-neutral-700`, `border-neutral-600`, `hover:border-neutral-500` | Floating backup border, focused form border, hovered pills |
-| Primary text | `text-neutral-100`, `text-neutral-200` | Headings, active nav/filter, timer digits, task titles, note titles |
-| Secondary / hover text | `text-neutral-300`, `text-neutral-400` | Note body, hover states, select/date field values |
-| Muted metadata | `text-neutral-500` | Inactive nav links, section `h2`, date header, project labels, 4+ day due dates |
-| Quiet / disabled | `text-neutral-600`, `text-neutral-700` | Empty states, hints, completed strikethrough, placeholders, footer links |
+### Semantic Surface, Border & Text Tokens
 
-### Deadline Tones (`dueTone` in `src/lib/date.ts`)
+| Token | Utility Examples | Dark (`:root`) | Light (`[data-theme="light"]`) | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| `--bg` | `bg-bg` | `#0a0a0a` | `#fafafa` | Page canvas (`body`) |
+| `--surface` | `bg-surface` | `#171717` | `#ffffff` | Elevated floating `Save backup` pill |
+| `--subtle` | `bg-subtle`, `divide-subtle` | `#171717` | `#ededed` | Notes list dividers, project progress track |
+| `--line` | `border-line` | `#262626` | `#e5e5e5` | Form underlines, subtask indent border, timer pill border, rename input |
+| `--line-strong` | `border-line-strong`, `bg-line-strong` | `#404040` | `#d4d4d4` | Floating backup border, inactive focus bars |
+| `--selection` | `::selection` | `#404040` | `#d4d4d4` | Text selection highlight |
+| `--fg` | `text-fg` | `#f5f5f5` | `#171717` | Headings, active nav/filter, timer digits, task titles, note titles, stat values |
+| `--ink` | `text-ink`, `bg-ink` | `#d4d4d4` | `#404040` | Body ink, note body, insights, subtask titles, timer pills, today's focus bar, hover states |
+| `--accent` | `text-accent` | `#a3a3a3` | `#525252` | Select/date field values, footer hover |
+| `--muted` | `text-muted` | `#737373` | `#666666` | Inactive nav links, section `h2`, date header, project labels, `Add ↵`, 4+ day due dates |
+| `--faint` | `text-faint`, `bg-faint`, `border-faint` | `#525252` | `#9a9a9a` | `os` wordmark, empty states, hints, completed strikethrough, check circles, placeholders, footer |
+| `--picker-filter` | `::-webkit-calendar-picker-indicator` | `invert(0.6)` | `opacity(0.55)` | Muted native date-picker icon |
 
-| Condition | Class | Example Label |
-| :--- | :--- | :--- |
-| `daysUntil(due) < 0` | `text-red-400` | `1 day overdue`, `3 days overdue` (also Overdue hint) |
-| `daysUntil(due) <= 1` | `text-amber-400` | `due today`, `due tomorrow` |
-| `daysUntil(due) <= 3` | `text-yellow-200/80` | `in 2 days`, `in 3 days` |
-| `daysUntil(due) > 3` | `text-neutral-500` | `in 5 days`, `Dec 18` |
+### Deadline & Status Tones (`dueTone` in `src/lib/date.ts` & Review)
 
-Destructive hover actions (`Delete` task, `Delete` note, `Clear` completed) use `hover:text-red-400`.
+| Token / Class | Condition / Usage | Dark | Light | Example Label |
+| :--- | :--- | :--- | :--- | :--- |
+| `--danger` (`text-danger`) | `daysUntil(due) < 0`, missed deadline, destructive hover (`Delete`, `Clear`) | `#f87171` | `#dc2626` | `1 day overdue`, `3 days overdue` |
+| `--warn` (`text-warn`) | `daysUntil(due) <= 1`, late deadline | `#fbbf24` | `#b45309` | `due today`, `due tomorrow` |
+| `--soon` (`text-soon`) | `daysUntil(due) <= 3` | `rgb(254 240 138 / 0.8)` | `#a16207` | `in 2 days`, `in 3 days` |
+| `--muted` (`text-muted`) | `daysUntil(due) > 3` | `#737373` | `#666666` | `in 5 days`, `Dec 18` |
+| `--ok` (`text-ok`) | Deadline met on time (`/review`) | `rgb(52 211 153 / 0.8)` | `#047857` | `on time` |
 
 ### Project Dot Colors (`DEFAULT_PROJECTS` in `src/lib/data.ts`)
 
-Rendered as `h-1.5 w-1.5 rounded-full` inline indicators (customizable via `<input type="color">` on `/tasks`):
+Rendered as `h-1.5 w-1.5 rounded-full` inline indicators and `/review` project bars (customizable via `<input type="color">` on `/tasks`). In light mode, `--dot-filter: brightness(0.85) saturate(1.15)` keeps stored hex values legible against `#fafafa` without altering user data:
 
 - **University** (`uni`): `#f59e0b` (amber)
 - **Project A** (`p1`): `#38bdf8` (sky)
 - **Project B** (`p2`): `#a78bfa` (violet)
+- **Inbox** (`/review` uncategorized): `var(--faint)`
 
 ---
 
@@ -83,7 +90,7 @@ Numeric counters (`doneToday`, `focusToday`, `streak`, countdown) use `tabular-n
 
 ## 5. Components & States
 
-- **`Nav`** (`src/components/Nav.tsx`): `os` mono label + `Today`, `Tasks`, `Notes`. Active route uses `text-neutral-100`; inactive uses `text-neutral-500 hover:text-neutral-300`.
+- **`Nav`** (`src/components/Nav.tsx`): `os` mono label + `Today`, `Tasks`, `Notes`, `Review`, plus a minimal `Dark` / `Light` / `System` text toggle. Active route uses `text-fg`; inactive uses `text-muted hover:text-ink`.
 - **`Section`** (`src/components/Section.tsx`): Uppercase `h2` (`text-xs tracking-widest text-neutral-500`) + optional right-aligned `hint` slot (`text-xs text-neutral-600`, or semantic color/link).
 - **`TaskItem`** (`src/components/TaskItem.tsx`):
   - *Open*: `h-4 w-4 rounded-full border border-neutral-600 hover:border-neutral-300`, `text-neutral-200` title, metadata line (`project` dot + name, `dueLabel` in `dueTone`).

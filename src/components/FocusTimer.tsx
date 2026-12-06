@@ -60,11 +60,11 @@ export default function FocusTimer() {
     const task = tasks.find((t) => t.id === running.taskId);
     return (
       <div className="text-center">
-        <p className="font-mono text-6xl font-light tabular-nums text-neutral-100">
+        <p className="font-mono text-6xl font-light tabular-nums text-fg">
           {String(m).padStart(2, "0")}:{String(s).padStart(2, "0")}
         </p>
-        <p className="mt-3 text-sm text-neutral-500">{task ? task.title : "Focusing"}</p>
-        <button onClick={stop} className="mt-6 text-sm text-neutral-600 hover:text-neutral-300">
+        <p className="mt-3 text-sm text-muted">{task ? task.title : "Focusing"}</p>
+        <button onClick={stop} className="mt-6 text-sm text-faint hover:text-ink">
           Stop
         </button>
       </div>
@@ -76,7 +76,7 @@ export default function FocusTimer() {
       <select
         value={taskId}
         onChange={(e) => setTaskId(e.target.value)}
-        className="min-w-0 flex-1 truncate bg-transparent text-sm text-neutral-400 outline-none"
+        className="min-w-0 flex-1 truncate bg-transparent text-sm text-accent outline-none"
       >
         <option value="">What will you work on?</option>
         {open.map((t) => (
@@ -89,7 +89,7 @@ export default function FocusTimer() {
         <button
           key={m}
           onClick={() => start(m)}
-          className="rounded-full border border-neutral-800 px-4 py-1.5 text-sm text-neutral-300 transition hover:border-neutral-500"
+          className="rounded-full border border-line px-4 py-1.5 text-sm text-ink transition hover:border-muted"
         >
           {m} min
         </button>

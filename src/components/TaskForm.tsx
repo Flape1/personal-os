@@ -33,15 +33,15 @@ export default function TaskForm({ pinToday = false }: { pinToday?: boolean }) {
     setDue("");
   }
 
-  const field = "bg-transparent text-sm text-neutral-400 outline-none";
+  const field = "bg-transparent text-sm text-accent outline-none";
 
   return (
-    <form onSubmit={submit} className="border-b border-neutral-800 pb-3 focus-within:border-neutral-600">
+    <form onSubmit={submit} className="border-b border-line pb-3 focus-within:border-faint">
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder={pinToday ? "What must get done today?" : "Add a task or assignment…"}
-        className="w-full bg-transparent py-2 text-neutral-100 outline-none placeholder:text-neutral-600"
+        className="w-full bg-transparent py-2 text-fg outline-none placeholder:text-faint"
       />
       <div className="flex flex-wrap items-center gap-4">
         <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={field}>
@@ -52,11 +52,11 @@ export default function TaskForm({ pinToday = false }: { pinToday?: boolean }) {
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-2 text-sm text-neutral-600">
+        <label className="flex items-center gap-2 text-sm text-faint">
           Due
           <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={field} />
         </label>
-        <button type="submit" className="ml-auto text-sm text-neutral-500 hover:text-neutral-200">
+        <button type="submit" className="ml-auto text-sm text-muted hover:text-fg">
           Add ↵
         </button>
       </div>

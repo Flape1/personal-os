@@ -24,10 +24,10 @@ export function dueLabel(due: string) {
 
 export function dueTone(due: string) {
   const n = daysUntil(due);
-  if (n < 0) return "text-red-400";
-  if (n <= 1) return "text-amber-400";
-  if (n <= 3) return "text-yellow-200/80";
-  return "text-neutral-500";
+  if (n < 0) return "text-danger";
+  if (n <= 1) return "text-warn";
+  if (n <= 3) return "text-soon";
+  return "text-muted";
 }
 
 /** The 7 day keys (Mon–Sun) of the week `offset` weeks from this one. */

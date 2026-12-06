@@ -44,10 +44,10 @@ function DashboardView() {
   return (
     <div>
       <header>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-muted">
           {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
         </p>
-        <h1 className="mt-1 text-3xl font-light tracking-tight text-neutral-100">{greeting}.</h1>
+        <h1 className="mt-1 text-3xl font-light tracking-tight text-fg">{greeting}.</h1>
         <div className="mt-6 flex gap-8 text-sm">
           <Stat value={doneToday} label="done today" />
           <Stat value={`${focusToday}m`} label="focused" />
@@ -56,14 +56,14 @@ function DashboardView() {
       </header>
 
       {overdue.length > 0 && (
-        <Section title="Overdue" hint={<span className="text-red-400">{overdue.length} late — do these first</span>}>
+        <Section title="Overdue" hint={<span className="text-danger">{overdue.length} late — do these first</span>}>
           <ul>{overdue.map((t) => <TaskItem key={t.id} task={t} />)}</ul>
         </Section>
       )}
 
       <Section title="Today's focus" hint={pinned.length > 3 ? "Keep it to 3" : "Pick up to 3"}>
         {pinned.length === 0 && (
-          <p className="py-2 text-sm text-neutral-600">
+          <p className="py-2 text-sm text-faint">
             Nothing pinned. Choose the 1–3 things that make today a win.
           </p>
         )}
@@ -77,9 +77,9 @@ function DashboardView() {
         <FocusTimer />
       </Section>
 
-      <Section title="Next 7 days" hint={<Link href="/tasks" className="hover:text-neutral-300">All tasks →</Link>}>
+      <Section title="Next 7 days" hint={<Link href="/tasks" className="hover:text-ink">All tasks →</Link>}>
         {upcoming.length === 0 ? (
-          <p className="py-2 text-sm text-neutral-600">No deadlines this week.</p>
+          <p className="py-2 text-sm text-faint">No deadlines this week.</p>
         ) : (
           <ul>{upcoming.map((t) => <TaskItem key={t.id} task={t} />)}</ul>
         )}
@@ -91,8 +91,8 @@ function DashboardView() {
 function Stat({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div>
-      <span className="text-neutral-100 tabular-nums">{value}</span>{" "}
-      <span className="text-neutral-600">{label}</span>
+      <span className="text-fg tabular-nums">{value}</span>{" "}
+      <span className="text-faint">{label}</span>
     </div>
   );
 }
