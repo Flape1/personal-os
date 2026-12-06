@@ -5,6 +5,7 @@ import ProjectMark from "@/components/ProjectMark";
 import Section from "@/components/Section";
 import TaskForm from "@/components/TaskForm";
 import TaskItem from "@/components/TaskItem";
+import ColorSwatches from "@/components/ui/ColorSwatches";
 import { nextDue, useProjects, useTasks } from "@/lib/data";
 import { uid, useHydrated } from "@/lib/store";
 
@@ -69,12 +70,10 @@ export default function TasksPage() {
                   aria-label="Emoji"
                   className="w-8 bg-transparent text-center text-base outline-none placeholder:opacity-20"
                 />
-                <input
-                  type="color"
+                <ColorSwatches
                   value={p.color}
-                  onChange={(e) => set({ color: e.target.value })}
-                  aria-label="Color"
-                  className="h-4 w-4 cursor-pointer bg-transparent"
+                  onChange={(color) => set({ color })}
+                  ariaLabel={`Color for ${p.name}`}
                 />
                 <input
                   value={p.name}

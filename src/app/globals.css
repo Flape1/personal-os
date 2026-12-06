@@ -24,7 +24,7 @@
   color-scheme: dark;
   --bg: #0a0a0a;
   --surface: #171717;
-  --subtle: #171717;
+  --subtle: #222222;
   --line: #262626;
   --line-strong: #404040;
   --selection: #404040;
@@ -37,7 +37,6 @@
   --warn: #fbbf24;
   --soon: rgb(254 240 138 / 0.8);
   --ok: rgb(52 211 153 / 0.8);
-  --picker-filter: invert(0.6);
   --dot-filter: none;
 }
 
@@ -58,18 +57,12 @@
   --warn: #b45309;
   --soon: #a16207;
   --ok: #047857;
-  --picker-filter: opacity(0.55);
   --dot-filter: brightness(0.85) saturate(1.15);
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
-}
-
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: var(--picker-filter);
-  cursor: pointer;
 }
 
 ::selection {

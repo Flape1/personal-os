@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useFocus, useTasks } from "@/lib/data";
 import { todayKey } from "@/lib/date";
+import Select from "./ui/Select";
 
 type Running = { endsAt: number; minutes: number; taskId: string | null } | null;
 
@@ -73,18 +74,16 @@ export default function FocusTimer() {
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <select
+      <Select
         value={taskId}
-        onChange={(e) => setTaskId(e.target.value)}
-        className="min-w-0 flex-1 truncate bg-transparent text-sm text-accent outline-none"
-      >
-        <option value="">What will you work on?</option>
-        {open.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.title}
-          </option>
-        ))}
-      </select>
+        onChange={setTaskId}
+        ariaLabel="Task to focus on"
+        className="min-w-0 flex-1"
+        options={[
+          { value: "", label: "What will you work on?" },
+          ...open.map((t) => ({ value: t.id, label: t.title })),
+        ]}
+      />
       {LENGTHS.map((m) => (
         <button
           key={m}

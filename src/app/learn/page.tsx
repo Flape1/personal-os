@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type Anthropic from "@anthropic-ai/sdk";
+import Select from "@/components/ui/Select";
 import { uid, useHydrated, useStore } from "@/lib/store";
 import {
   Course,
@@ -115,23 +116,21 @@ function Settings({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="mt-8 space-y-4 border-l border-line pl-4">
-      <label className="block text-sm text-muted">
-        Provider
-        <select
+      <div className="text-sm text-muted">
+        <span className="mb-1 block">Provider</span>
+        <Select
           value={p}
-          onChange={(e) => {
+          onChange={(next) => {
             setModels([]);
-            setDraft((d) => ({ ...d, provider: e.target.value as Provider }));
+            setDraft((d) => ({ ...d, provider: next }));
           }}
-          className="mt-1 block bg-transparent text-sm text-ink outline-none"
-        >
-          {(Object.keys(PROVIDERS) as Provider[]).map((k) => (
-            <option key={k} value={k}>
-              {PROVIDERS[k].label}
-            </option>
-          ))}
-        </select>
-      </label>
+          ariaLabel="Provider"
+          options={(Object.keys(PROVIDERS) as Provider[]).map((k) => ({
+            value: k,
+            label: PROVIDERS[k].label,
+          }))}
+        />
+      </div>
       {p === "custom" && (
         <label className="block text-sm text-muted">
           Base URL
@@ -154,34 +153,32 @@ function Settings({ onDone }: { onDone: () => void }) {
         />
       </label>
       <div className="text-sm text-muted">
-        Model
+        <span className="mb-1 block">Model</span>
         {p === "anthropic" ? (
-          <select
+          <Select
             value={model || MODELS[0].id}
-            onChange={(e) => setModel(e.target.value)}
-            className="mt-1 block bg-transparent text-sm text-ink outline-none"
-          >
-            {MODELS.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
+            onChange={setModel}
+            ariaLabel="Model"
+            options={MODELS.map((m) => ({ value: m.id, label: m.label }))}
+          />
         ) : (
           <>
             {shown.length > 0 && (
-              <select
+              <Select
                 value={shown.some((m) => m.id === model) ? model : ""}
-                onChange={(e) => e.target.value && setModel(e.target.value)}
-                className="mt-1 block w-full bg-transparent text-sm text-ink outline-none"
-              >
-                <option value="">Select a model…</option>
-                {shown.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(v) => v && setModel(v)}
+                ariaLabel="Model"
+                className="w-full"
+                menuClassName="w-full"
+                options={[
+                  { value: "", label: "Select a model…" },
+                  ...shown.map((m) => ({
+                    value: m.id,
+                    label: m.free ? m.id : m.label,
+                    tag: m.free ? "free" : undefined,
+                  })),
+                ]}
+              />
             )}
             <input
               value={model}

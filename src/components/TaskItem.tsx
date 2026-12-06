@@ -5,6 +5,7 @@ import { Subtask, Task, useProjects, useTasks } from "@/lib/data";
 import { dueLabel, dueTone, todayKey } from "@/lib/date";
 import { uid } from "@/lib/store";
 import ProjectMark from "./ProjectMark";
+import DatePicker from "./ui/DatePicker";
 
 export default function TaskItem({ task }: { task: Task }) {
   const [, setTasks] = useTasks();
@@ -138,11 +139,12 @@ function SubtaskForm({ onAdd }: { onAdd: (title: string, due: string | null) => 
         placeholder="Add a step… (e.g. research, draft, submit)"
         className="flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
       />
-      <input
-        type="date"
+      <DatePicker
         value={due}
-        onChange={(e) => setDue(e.target.value)}
-        className="bg-transparent text-xs text-muted outline-none"
+        onChange={setDue}
+        align="right"
+        ariaLabel="Step due date"
+        className="text-xs"
       />
     </form>
   );
