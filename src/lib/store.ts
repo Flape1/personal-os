@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
-const EVENT = "os-store";
+export const EVENT = "os-store";
 
 function subscribe(cb: () => void) {
   window.addEventListener("storage", cb);

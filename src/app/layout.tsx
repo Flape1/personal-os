@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Backup from "@/components/Backup";
 import Nav from "@/components/Nav";
 import "./globals.css";
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto max-w-2xl px-6 pb-24">
           <Nav />
           <main>{children}</main>
+          <Backup />
         </div>
       </body>
     </html>
